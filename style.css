@@ -64,3 +64,37 @@ body {
     margin-left: 5px;
 }
 
+.human.bottom {
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.bot.left {
+    left: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.bot.left .hand, .bot.right .hand {
+    flex-direction: column;
+    gap: -70px;
+}
+
+.bot.top-left {
+    top: 20px;
+    left: 25%;
+    transform: translateX(-50%);
+}
+
+.bot.top-right {
+    top: 20px;
+    right: 25%;
+    transform: translateX(50%);
+}
+
+.bot.right {
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%)
+}
