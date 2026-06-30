@@ -7,18 +7,56 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="game-table">
-        <div class="player bot-top" id="bot2">Bot 2 (Top)</div>
-        <div class="player bot-left" id="bot1">Bot 1 (Left)</div>
-        <div class="player bot-right" id="bot3">Bot 3 (Right)</div>
-
-        <div class="center-pile">
-            <div class="deck" id="draw-deck">Deck</div>
-            <div class="discard" id="discard-pile">Discard</div>
+    <div id="game-container">
+        <div id="status-bar">
+            <h2 id="turn-indicator">Setting up the game...</h2>
+            <p id="game-message"></p>
         </div>
 
-        <div class="player human" id="player">
-            Your Hand
+        <div id="table">
+            <div class="player-container bot left" id="bot1-container">
+                <div class="avatar">Bot 1 <span class="card-count" id="count-bot1">0</span></div>
+                <div class="hand" id="hand-bot1"></div>
+            </div>
+            <div class="player-container bot left" id="bot2-container">
+                <div class="avatar">Bot 2 <span class="card-count" id="count-bot2">0</span></div>
+                <div class="hand" id="hand-bot2"></div>
+            </div>
+            <div class="player-container bot left" id="bot3-container">
+                <div class="avatar">Bot 3 <span class="card-count" id="count-bot3">0</span></div>
+                <div class="hand" id="hand-bot3"></div>
+            </div>
+            <div class="player-container bot left" id="bot4-container">
+                <div class="avatar">Bot 4 <span class="card-count" id="count-bot4">0</span></div>
+                <div class="hand" id="hand-bot4"></div>
+            </div>
+
+            <div id="center-play-area">
+                <div id="deck" class="pile">
+                    <div class="card card-back">UNO</div>
+                </div>
+                <div id="discard-pile" class="pile">
+                    </div>
+                <div id="color-picker" class="hidden">
+                    <p>Choose a color:</p>
+                    <div class="color-options">
+                        <button class="color-btn red" data-color="red"></button>
+                        <button class="color-btn blue" data-color="blue"></button>
+                        <button class="color-btn green" data-color="green"></button>
+                        <button class="color-btn yellow" data-color="yellow"></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="player-container human bottom" id="player-container">
+                <div class="player-controls">
+                    <div class="avatar">You</div>
+                    <button id="uno-button">UNO!</button>
+                    <button id="draw-button">Draw Card</button>
+                </div>
+                <div class="hand" id="hand-player">
+                    </div>
+            </div>
         </div>
     </div>
     <script src="game.js"></script>
