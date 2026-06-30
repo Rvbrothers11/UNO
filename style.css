@@ -98,3 +98,42 @@ body {
     top: 50%;
     transform: translateY(-50%)
 }
+
+.hand {
+    display: flex;
+    gap: -40px;
+    justify-content: center;
+}
+
+.card {
+    width: 80px;
+    height: 120px;
+    background-color: white;
+    border-radius: 10px;
+    border: 5px solid white;
+    box-shadow: -3px 3px 10px rgba(0, 0, 0, 0.4);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 32px;
+    font-weight: 900;
+    color: black;
+    position: relative;
+    transition: transform 0.2s ease;
+}
+
+.human .card:hover {
+    transform: translateY(-25px);
+    z-index: 10;
+    cursor: pointer;
+}
+
+.card-back {
+    background: radial-gradient(circle, #e74c3c 30%, #c0392b 70%);
+    color: #f1c40f;
+    text-shadow: 2px 2px 0 #000;
+    font-style: italic;
+    border: 5px solid white;
+}
+
+    
