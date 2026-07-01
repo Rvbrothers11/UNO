@@ -63,5 +63,21 @@ function renderHands() {
         playerHandDiv.appendChild(cardEl);
     });
 
-    
+    const bots = ['bot1', 'bot2', 'bot3', 'bot4'];
+    bots.forEach(botId => {
+        const botHandDiv = document.getElementById(`hand-${botId}`);
+        const countSpan = document.getElementById(`count-${botId}`);
+
+        if (botHandDiv && countSpan) {
+            botHandDiv.innerHTML = '';
+            countSpan.textContent = players[botId].length;
+
+            players[botId].forEach(() => {
+                const cardEl = document.createElement('div');
+                cardEl.className = 'card card-back';
+                cardEl.textContent = 'UNO';
+                botHandDiv.appendChild(cardEl);
+            });
+        }
+    });
 }
