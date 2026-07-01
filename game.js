@@ -12,6 +12,8 @@ let players = {
     bot4: []
 };
 
+let currentTurn = player;
+
 function buildDeck() {
     deck = [];
     for (let color of colors) {
@@ -45,11 +47,13 @@ function renderHands() {
     const playerHandDiv = document.getElementById('hand-player');
     playerHandDiv.innerHTML = '';
 
-    player.player.forEach(card => {
+    player.player.forEach((card, index) => {
         const cardEl = document.createElement('div');
         cardEl.className = 'card';
         cardEl.style.backgroundColor = hexColors[card.color];
         cardEl.style.color = 'white';
+
+        cardEl.onclick = () => playCard(index);
 
         if (card.value === 'wild4') {
             cardEl.textContent = '+4';
@@ -82,6 +86,59 @@ function renderHands() {
     });
 }
 
+function isValidMove(selectedCard) {
+    const topCard = discardPile[discardPile.length - 1];
+    if (selectedCard.type === 'wild') return true;
+    return selectedCard.color === topCard.color || selectedCard.value === topCard.value;
+}
+
+function playCard(index) {
+    if (currentTurn !== player) return;
+    const selectedCard = players.player[index];
+    if (isValidMove(selectedCard)) {
+        players.player.splice(index, 1);
+        discardPile.push(selectedCard);
+        updateDiscardPileUI();
+        renderHands();
+
+        document.getElementById('game-message').textContent = "Good Move! Waiting for other players...";
+        currentTurn = 'bot1';
+    }
+    else {
+        document.getElementById('game-message').textContent = "Nope! Color or number must match. Try again!";
+        document.getElementById('game-message').style.color = "#e74c3c";
+        setTimeout(() => {
+            document.getElementById('game-message').style.color = "#f1c40f";
+            document.getElementById('game-message').textContent = "Play a card that matches color or value.";
+        }, 1500);
+    }
+}
+
+function updateDiscardPileUI() {
+    const topCard = discardPile[discardPile.length - 1];
+    const discardDiv = document.getElementById('discard-pile');
+    discardDiv.innerHTML = '';
+    const startCardEl = document.createElement('div');
+    startCardEl.className = 'card';
+    const hexColors = { 'red': '#e74c3c', 'blue': '#3498db', 'green': '#2ecc71', 'yellow': '#f1c40f', 'black': '#2c3e50'};
+    startCardEl.style.backgroundColor = hexColors[topCard.color];
+    startCardEl.style.color = 'white';
+
+    if (topCard.value === 'wild4') {
+        startCardEl.textContent = '+4';
+    }
+    else if (topCard.value === 'draw2') {
+        startCardEl.textContent = '+2';
+    }
+    else if (topCard.value === 'wild') {
+        startCardEl.textContent = 'WILD';
+    }
+    else {
+        startCardEl.textContent = topCard.value.toUpperCase();
+    }
+    discardDiv.appendChild(startCardEl);
+}
+
 function startGame() {
     document.getElementById('turn-indicator').textContent = "Dealing Cards...";
     buildDeck();
@@ -95,16 +152,7 @@ function startGame() {
     }
     discardPile.push(startingCard);
 
-    const discardDiv = document.getElementById('discard-pile');
-    discardDiv.innerHTML = '';
-    const startCardEl = document.createElement('div');
-    startCardEl.className = 'card';
-    const hexColors = { 'red': '#e74c3c', 'blue': '#3498db', 'green': '#2ecc71', 'yellow': '#f1c40f' }; 
-    startCardEl.style.backgroundColor = hexColors[startingCard.color];
-    startCardEl.style.color = 'white';
-    startCardEl.textContent = startingCard.value.toUpperCase();
-    discardDiv.appendChild(startCardEl);
-
+    updateDiscardPileUI();
     renderHands();
 
     setTimeout(() => {
@@ -114,3 +162,4 @@ function startGame() {
 }
 
 startGame();
+
