@@ -12,7 +12,7 @@ let players = {
     bot4: []
 };
 
-let currentTurn = player;
+let currentTurn = 'player';
 
 function buildDeck() {
     deck = [];
@@ -93,7 +93,7 @@ function isValidMove(selectedCard) {
 }
 
 function playCard(index) {
-    if (currentTurn !== player) return;
+    if (currentTurn !== 'player') return;
     const selectedCard = players.player[index];
     if (isValidMove(selectedCard)) {
         players.player.splice(index, 1);
@@ -102,7 +102,7 @@ function playCard(index) {
         renderHands();
 
         document.getElementById('game-message').textContent = "Good Move! Waiting for other players...";
-        currentTurn = 'bot1';
+        passTurn();
     }
     else {
         document.getElementById('game-message').textContent = "Nope! Color or number must match. Try again!";
