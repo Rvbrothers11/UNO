@@ -12,3 +12,56 @@ let players = {
     bot4: []
 };
 
+function buildDeck() {
+    deck = [];
+    for (let color of colors) {
+        for (let value of values) {
+            deck.push({ color: color, value: value, type: 'normal' });
+        }
+    }
+
+    for (let wild of wilds) {
+        deck.push({color: 'black', value: wild, type: 'wild'});
+    }
+}
+
+function shuffleDeck() {
+    for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+}
+
+function dealCards() {
+    for (let i = 0; i < 7; i++) {
+        for (let key in players) {
+            players[key].push(deck.pop());
+        }
+    }
+}
+
+function renderHands() {
+    const hexColors = { 'red': '#e74c3c', 'blue': '#3498db', 'green': '#2ecc71', 'yellow': '#f1c40f', 'black': '#2c3e50' };
+    const playerHandDiv = document.getElementById('hand-player');
+    playerHandDiv.innerHTML = '';
+
+    player.player.forEach(card => {
+        const cardEl = document.createElement('div');
+        cardEl.className = 'card';
+        cardEl.style.backgroundColor = hexColors[card.color];
+        cardEl.style.color = 'white';
+
+        if (card.value === 'wild4') {
+            cardEl.textContent = '+4';
+        }
+        else if (card.value === 'draw2') {
+            cardEl.textContent = '+2';
+        }
+        else {
+            cardEl.textContent = card.value.toUpperCase();
+        }
+        playerHandDiv.appendChild(cardEl);
+    });
+
+    
+}
