@@ -81,3 +81,36 @@ function renderHands() {
         }
     });
 }
+
+function startGame() {
+    document.getElementById('turn-indicator').textContent = "Dealing Cards...";
+    buildDeck();
+    shuffleDeck();
+    dealCards();
+
+    let startingCard = deck.pop();
+    while (startingCard.type === 'wild') {
+        deck.unshift(startingCard);
+        startingCard = deck.pop();
+    }
+    discardPile.push(startingCard);
+
+    const discardDiv = document.getElementById('discard-pile');
+    discardDiv.innerHTML = '';
+    const startCardEl = document.createElement('div');
+    startCardEl.className = 'card';
+    const hexColors = { 'red': '#e74c3c', 'blue': '#3498db', 'green': '#2ecc71', 'yellow': '#f1c40f' }; 
+    startCardEl.style.backgroundColor = hexColors[startingCard.color];
+    startCardEl.style.color = 'white';
+    startCardEl.textContent = startingCard.value.toUpperCase();
+    discardDiv.appendChild(startCardEl);
+
+    renderHands();
+
+    setTimeout(() => {
+        document.getElementById('turn-indicator').textContent = "Your Turn!";
+        document.getElementById('game-message').textContent = "Play a card that matches color or value.";
+    }, 1000);
+}
+
+startGame();
