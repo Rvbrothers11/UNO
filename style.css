@@ -136,4 +136,88 @@ body {
     border: 5px solid white;
 }
 
-    
+#center-play-area {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    gap: 40px;
+    align-items: center;
+}
+
+#color-picker {
+    position: absolute;
+    background: rgba(0, 0, 0, 0.9);
+    padding: 20px;
+    border-radius: 15px;
+    text-align: center;
+    z-index: 100;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.color-options {
+    display: flex;
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.color-btn {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    border: 3px solid white;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.color-btn:hover {
+    transform: scale(1.2);
+}
+
+.color-btn.red {
+    background: #e74c3c;
+}
+.color-btn.blue {
+    background: #3498db;
+}
+.color-btn.green {
+    background: #2ecc71;
+}
+.color-btn.yellow {
+    background: #f1c04f;
+}
+
+.player-controls {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+button {
+    padding: 10px 20px;
+    background: #e74c3c;
+    color: white;
+    border: 2px solid white;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    text-transform: uppercase;
+    transition: background 0.2s;
+}
+
+button:hover {
+    background: #c0392b;
+}
+
+button#draw-button {
+    background: #3498db;
+}
+
+button#draw-button:hover {
+    background: #2980b9;
+}
