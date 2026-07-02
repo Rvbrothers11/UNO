@@ -221,3 +221,30 @@ button#draw-button {
 button#draw-button:hover {
     background: #2980b9;
 }
+
+.bot .card {
+    width: 45px;
+    height: 65px;
+    border-width: 3px;
+    font-size: 14px;
+    border-radius: 6px;
+}
+
+.bot.left .hand, .bot.right .hand {
+    flex-direction: column;
+    gap: -45px;
+}
+
+.bot.top-left .hand, .bot.top-right .hand {
+    flex-direction: row;
+    gap: -25px;
+}
+
+.player-controls {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    margin-bottom: 15px;
+    position: relative;
+    z-index: 100;
+}

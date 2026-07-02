@@ -120,7 +120,7 @@ function playCard(index) {
 
 document.getElementById('draw-button').onclick = () => {
     if (currentTurn !== 'player') return;
-    if (deck.length === 0) {
+    if (deck.length > 0) {
         players.player.push(deck.pop());
         renderHands();
         document.getElementById('game-message').textContent = "You drew a card.";
