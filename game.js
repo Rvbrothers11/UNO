@@ -48,7 +48,7 @@ function renderHands() {
     const playerHandDiv = document.getElementById('hand-player');
     playerHandDiv.innerHTML = '';
 
-    player.player.forEach((card, index) => {
+    players.player.forEach((card, index) => {
         const cardEl = document.createElement('div');
         cardEl.className = 'card';
         cardEl.style.backgroundColor = hexColors[card.color];
@@ -61,6 +61,9 @@ function renderHands() {
         }
         else if (card.value === 'draw2') {
             cardEl.textContent = '+2';
+        }
+        else if (card.value === 'wild') {
+            cardEl.textContent = 'WILD';
         }
         else {
             cardEl.textContent = card.value.toUpperCase();
