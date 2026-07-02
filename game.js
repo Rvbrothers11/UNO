@@ -13,6 +13,7 @@ let players = {
 };
 
 let currentTurn = 'player';
+const turnOrder = ['player', 'bot1', 'bot2', 'bot3', 'bot4'];
 
 function buildDeck() {
     deck = [];
@@ -113,6 +114,35 @@ function playCard(index) {
         }, 1500);
     }
 }
+
+document.getElementById('draw-button').onclick = () => {
+    if (currentTurn !== 'player') return;
+    if (deck.length === 0) {
+        players.player.push(deck.pop());
+        renderHands();
+        document.getElementById('game-message').textContent = "You drew a card.";
+        passTurn();
+    }
+};
+
+function passTurn() {
+    let currentIndex = turnOrder.indexOf(currentTurn);
+    currentIndex = (currentIndex + 1) % turnOrder.length;
+    currentTurn = turnOrder[currentIndex];
+
+    document.getElementById('turn-indicator').textContent = `${currentTurn.toUpperCase()}'s Turn`;
+    if (currentTurn !== 'player') {
+        setTimeout(playBotTurn, 1500);
+    }
+    else {
+        document.getElementById('turn-indicator').textContent = "Your Turn!";
+        document.getElementById('game-message').textContent = "Play a card or draw.";
+    }
+}
+
+
+
+
 
 function updateDiscardPileUI() {
     const topCard = discardPile[discardPile.length - 1];
