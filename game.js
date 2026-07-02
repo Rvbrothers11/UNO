@@ -166,8 +166,6 @@ function playBotTurn() {
     passTurn();
 }
 
-
-
 function updateDiscardPileUI() {
     const topCard = discardPile[discardPile.length - 1];
     const discardDiv = document.getElementById('discard-pile');
