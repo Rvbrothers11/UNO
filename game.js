@@ -140,7 +140,31 @@ function passTurn() {
     }
 }
 
+function playBotTurn() {
+    let botHand = players[currentTurn];
+    let playedCardIndex = -1;
 
+    for (let i = 0; i < botHand.length; i++) {
+        if (isValidMove(botHand[i])) {
+            playedCardIndex = i;
+            break; 
+        }
+    }
+    if (playedCardIndex !== -1) {
+        let selectedCard = botHand.splice(playedCardIndex, 1)[0];
+        discardPile.push(selectedCard);
+        document.getElementById('game-message').textContent = `${currentTurn} played a card.`;
+    } else {
+        if (deck.length > 0) {
+            botHand.push(deck.pop());
+            document.getElementById('game-message').textContent = `${currentTurn} drew a card.`;
+        }
+    }
+
+    updateDiscardPileUI();
+    renderHands();
+    passTurn();
+}
 
 
 
