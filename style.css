@@ -241,3 +241,25 @@ button#draw-button:hover { background: #2980b9; }
     text-shadow: 2px 2px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 3px 4px 4px rgba(0,0,0,0.5);
 }
 
+.corner {
+    position: absolute;
+    font-size: 14px;
+    font-weight: 900;
+    color: white;
+    text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
+}
+.corner.top-left { top: 4px; left: 6px; }
+.corner.bottom-right { bottom: 4px; right: 6px; transform: rotate(180deg); }
+
+.card-back {
+    background-color: #111; 
+    background-image: radial-gradient(ellipse 75% 55% at center, #c0392b 48%, transparent 52%);
+    color: #f1c40f;
+    color: #f1c40f;
+    text-shadow: 2px 2px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 3px 3px 5px rgba(0,0,0,0.8);
+    font-style: italic;
+    font-size: 24px;
+    border: 5px solid white;
+    font-weight: 900;
+    letter-spacing: -1px;
+}
