@@ -22,8 +22,7 @@ stylePatch.innerHTML = `
     .center-value { font-size: 24px !important; text-align: center; line-height: 1; word-wrap: break-word; padding: 5px; }
     .corner { font-size: 11px !important; }
 `;
-document.head.appendChild(styleP
-atch);
+document.head.appendChild(stylePatch);
 
 const catchBtn = document.createElement('button');
 catchBtn.id = 'catch-button';
@@ -34,9 +33,6 @@ document.querySelector('.player-controls').appendChild(catchBtn);
 let playDirection = 1; 
 let pendingDraw = 0; 
 let unoStatus = { player: false, bot1: false, bot2: false, bot3: false, bot4: false };
-
-
-
 
 
 
