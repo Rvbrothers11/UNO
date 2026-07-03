@@ -123,25 +123,45 @@ function playCard(index) {
         players.player.splice(index, 1);
         discardPile.push(selectedCard);
         renderHands(); 
+        
+        if (players.player.length === 1 && unoStatus['player'] !== 'safe') {
+            unoStatus['player'] = 'vulnerable';
+        }
 
         if (selectedCard.type === 'wild') {
             document.getElementById('color-picker').classList.remove('hidden');
             document.getElementById('game-message').textContent = "Choose a color!";
         } else {
             updateDiscardPileUI();
-            document.getElementById('game-message').textContent = "Good Move! Waiting for other players...";
-            passTurn();
+            let skip = applyCardAction(selectedCard);
+            passTurn(skip);
         }
     }
     else {
         document.getElementById('game-message').textContent = "Nope! Color or number must match. Try again!";
-        document.getElementById('game-message').style.color = "#e74c3c";
+             document.getElementById('game-message').style.color = "#e74c3c";
         setTimeout(() => {
             document.getElementById('game-message').style.color = "#f1c40f";
             document.getElementById('game-message').textContent = "Play a card that matches color or value.";
         }, 1500);
     }
 }
+
+document.querySelectorAll('.color-btn').forEach(btn => {
+    btn.onclick = (e) => {
+        const chosenColor = e.target.getAttribute('data-color');
+        const topCard = discardPile[discardPile.length - 1];
+        
+        topCard.chosenColor = chosenColor; 
+        document.getElementById('color-picker').classList.add('hidden'); 
+        updateDiscardPileUI(); 
+        
+        let skip = applyCardAction(topCard);
+        document.getElementById('game-message').textContent = `You chose ${chosenColor.toUpperCase()}!`;
+        passTurn(skip); 
+    };
+});
+
 
 // Color Picker Menu Logic
 document.querySelectorAll('.color-btn').forEach(btn => {
