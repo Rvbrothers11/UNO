@@ -1,6 +1,6 @@
 const colors = ['red', 'blue', 'green', 'yellow'];
 const values = ['0', '1', '1', '2', '2', '3', '3', '4', '4', '5', '5', '6', '6', '7', '7', '8', '8', '9', '9', 'skip', 'skip', 'reverse', 'reverse', 'draw2', 'draw2'];
-const wilds = ['wild', 'wild', 'wild', 'wild', 'wild4', 'wild4', 'wild4', 'wild4',];
+const wilds = ['wild', 'wild', 'wild', 'wild', 'wild4', 'wild4', 'wild4', 'wild4'];
 
 let deck = [];
 let discardPile = [];
@@ -22,7 +22,6 @@ function buildDeck() {
             deck.push({ color: color, value: value, type: 'normal' });
         }
     }
-
     for (let wild of wilds) {
         deck.push({color: 'black', value: wild, type: 'wild'});
     }
@@ -52,22 +51,21 @@ function renderHands() {
         const cardEl = document.createElement('div');
         cardEl.className = 'card';
         cardEl.style.backgroundColor = hexColors[card.color];
-        cardEl.style.color = 'white';
-
         cardEl.onclick = () => playCard(index);
 
-        if (card.value === 'wild4') {
-            cardEl.textContent = '+4';
-        }
-        else if (card.value === 'draw2') {
-            cardEl.textContent = '+2';
-        }
-        else if (card.value === 'wild') {
-            cardEl.textContent = 'WILD';
-        }
-        else {
-            cardEl.textContent = card.value.toUpperCase();
-        }
+        let displayValue = card.value.toUpperCase();
+        if (card.value === 'wild4') displayValue = '+4';
+        else if (card.value === 'draw2') displayValue = '+2';
+        else if (card.value === 'wild') displayValue = 'WILD';
+
+        cardEl.innerHTML = `
+            <span class="corner top-left">${displayValue}</span>
+            <div class="center-oval">
+                <span class="center-value">${displayValue}</span>
+            </div>
+            <span class="corner bottom-right">${displayValue}</span>
+        `;
+        
         playerHandDiv.appendChild(cardEl);
     });
 
@@ -92,21 +90,31 @@ function renderHands() {
 
 function isValidMove(selectedCard) {
     const topCard = discardPile[discardPile.length - 1];
+    
     if (selectedCard.type === 'wild') return true;
-    return selectedCard.color === topCard.color || selectedCard.value === topCard.value;
+    
+    // Check against chosen color if a wild was just played
+    const activeColor = topCard.chosenColor || topCard.color; 
+    return selectedCard.color === activeColor || selectedCard.value === topCard.value;
 }
 
 function playCard(index) {
     if (currentTurn !== 'player') return;
     const selectedCard = players.player[index];
+    
     if (isValidMove(selectedCard)) {
         players.player.splice(index, 1);
         discardPile.push(selectedCard);
-        updateDiscardPileUI();
-        renderHands();
+        renderHands(); 
 
-        document.getElementById('game-message').textContent = "Good Move! Waiting for other players...";
-        passTurn();
+        if (selectedCard.type === 'wild') {
+            document.getElementById('color-picker').classList.remove('hidden');
+            document.getElementById('game-message').textContent = "Choose a color!";
+        } else {
+            updateDiscardPileUI();
+            document.getElementById('game-message').textContent = "Good Move! Waiting for other players...";
+            passTurn();
+        }
     }
     else {
         document.getElementById('game-message').textContent = "Nope! Color or number must match. Try again!";
@@ -118,6 +126,23 @@ function playCard(index) {
     }
 }
 
+// Color Picker Menu Logic
+document.querySelectorAll('.color-btn').forEach(btn => {
+    btn.onclick = (e) => {
+        const chosenColor = e.target.getAttribute('data-color');
+        const topCard = discardPile[discardPile.length - 1];
+        
+        topCard.chosenColor = chosenColor; 
+        
+        document.getElementById('color-picker').classList.add('hidden'); 
+        updateDiscardPileUI(); 
+        
+        document.getElementById('game-message').textContent = `You chose ${chosenColor.toUpperCase()}! Waiting for bots...`;
+        passTurn(); 
+    };
+});
+
+// Draw Card Button Logic
 document.getElementById('draw-button').onclick = () => {
     if (currentTurn !== 'player') return;
     if (deck.length > 0) {
@@ -153,10 +178,19 @@ function playBotTurn() {
             break; 
         }
     }
+    
     if (playedCardIndex !== -1) {
         let selectedCard = botHand.splice(playedCardIndex, 1)[0];
+        
+        if (selectedCard.type === 'wild') {
+            const randomColor = colors[Math.floor(Math.random() * colors.length)];
+            selectedCard.chosenColor = randomColor;
+            document.getElementById('game-message').textContent = `${currentTurn} played a WILD and chose ${randomColor.toUpperCase()}.`;
+        } else {
+            document.getElementById('game-message').textContent = `${currentTurn} played a card.`;
+        }
+        
         discardPile.push(selectedCard);
-        document.getElementById('game-message').textContent = `${currentTurn} played a card.`;
     } else {
         if (deck.length > 0) {
             botHand.push(deck.pop());
@@ -176,21 +210,23 @@ function updateDiscardPileUI() {
     const startCardEl = document.createElement('div');
     startCardEl.className = 'card';
     const hexColors = { 'red': '#e74c3c', 'blue': '#3498db', 'green': '#2ecc71', 'yellow': '#f1c40f', 'black': '#2c3e50'};
-    startCardEl.style.backgroundColor = hexColors[topCard.color];
-    startCardEl.style.color = 'white';
+    
+    const activeColor = topCard.chosenColor || topCard.color;
+    startCardEl.style.backgroundColor = hexColors[activeColor];
 
-    if (topCard.value === 'wild4') {
-        startCardEl.textContent = '+4';
-    }
-    else if (topCard.value === 'draw2') {
-        startCardEl.textContent = '+2';
-    }
-    else if (topCard.value === 'wild') {
-        startCardEl.textContent = 'WILD';
-    }
-    else {
-        startCardEl.textContent = topCard.value.toUpperCase();
-    }
+    let displayValue = topCard.value.toUpperCase();
+    if (topCard.value === 'wild4') displayValue = '+4';
+    else if (topCard.value === 'draw2') displayValue = '+2';
+    else if (topCard.value === 'wild') displayValue = 'WILD';
+
+    startCardEl.innerHTML = `
+        <span class="corner top-left">${displayValue}</span>
+        <div class="center-oval">
+            <span class="center-value">${displayValue}</span>
+        </div>
+        <span class="corner bottom-right">${displayValue}</span>
+    `;
+    
     discardDiv.appendChild(startCardEl);
 }
 
@@ -217,4 +253,3 @@ function startGame() {
 }
 
 startGame();
-
