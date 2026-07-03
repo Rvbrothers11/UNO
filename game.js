@@ -230,39 +230,49 @@ function passTurn(skip = false) {
 
 
 function playBotTurn() {
+    if (currentTurn === 'game_over') return;
     let botHand = players[currentTurn];
     let playedCardIndex = -1;
 
     for (let i = 0; i < botHand.length; i++) {
-        if (isValidMove(botHand[i])) {
-            playedCardIndex = i;
-            break; 
-        }
+        if (isValidMove(botHand[i])) { playedCardIndex = i; break; }
     }
     
     if (playedCardIndex !== -1) {
         let selectedCard = botHand.splice(playedCardIndex, 1)[0];
         
         if (selectedCard.type === 'wild') {
-            const randomColor = colors[Math.floor(Math.random() * colors.length)];
-            selectedCard.chosenColor = randomColor;
-            document.getElementById('game-message').textContent = `${currentTurn} played a WILD and chose ${randomColor.toUpperCase()}.`;
-        } else {
-            document.getElementById('game-message').textContent = `${currentTurn} played a card.`;
+            selectedCard.chosenColor = colors[Math.floor(Math.random() * colors.length)];
         }
         
         discardPile.push(selectedCard);
-    } else {
-        if (deck.length > 0) {
-            botHand.push(deck.pop());
-            document.getElementById('game-message').textContent = `${currentTurn} drew a card.`;
-        }
-    }
+        updateDiscardPileUI();
+        renderHands();
 
-    updateDiscardPileUI();
-    renderHands();
-    passTurn();
+        if (botHand.length === 1) {
+            if (Math.random() > 0.2) {
+                unoStatus[currentTurn] = 'safe';
+                document.getElementById('game-message').textContent = `${currentTurn.toUpperCase()} yells UNO!`;
+            } else {
+                unoStatus[currentTurn] = 'vulnerable';
+                document.getElementById('game-message').textContent = `${currentTurn.toUpperCase()} played a card... (They forgot UNO!)`;
+            }
+        } else {
+             document.getElementById('game-message').textContent = `${currentTurn.toUpperCase()} played a card.`;
+        }
+
+        let skip = applyCardAction(selectedCard);
+        setTimeout(() => passTurn(skip), 1500);
+    } else {
+        if (deck.length > 0) botHand.push(deck.pop());
+        document.getElementById('game-message').textContent = `${currentTurn.toUpperCase()} drew a card.`;
+        updateDiscardPileUI();
+        renderHands();
+        setTimeout(() => passTurn(false), 1500);
+    }
 }
+
+
 
 function updateDiscardPileUI() {
     const topCard = discardPile[discardPile.length - 1];
