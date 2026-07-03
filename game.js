@@ -333,19 +333,28 @@ function startGame() {
     }, 1000);
 }
 
+function getCardDisplay(cardValue) {
+    if (cardValue === 'wild4') return '+4';
+    if (cardCard === 'draw2') return '+2';
+    if (cardValue === 'wild') return 'WILD';
+    if (cardValue === 'reverse') return '⇄';
+    if (cardValue === 'skip') return '⊘';
+    return cardValue.toUpperCase();
+}
+
 function applyCardAction(card) {
     if (card.value === 'reverse') {
-        playDirection *= -1;
+        playDirection *= -1; 
         document.getElementById('game-message').textContent = "Direction Reversed!";
     } else if (card.value === 'skip') {
-        return true; 
+        accumulatedSkips += 1;
     } else if (card.value === 'draw2') {
         pendingDraw += 2;
     } else if (card.value === 'wild4') {
         pendingDraw += 4;
     }
-    return false; 
 }
+
 
 document.getElementById('uno-button').onclick = () => {
     if (players.player.length <= 2) {
