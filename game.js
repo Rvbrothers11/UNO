@@ -15,8 +15,6 @@ let players = {
 let currentTurn = 'player';
 const turnOrder = ['player', 'bot1', 'bot2', 'bot3', 'bot4'];
 
-
-
 const stylePatch = document.createElement('style');
 stylePatch.innerHTML = `
     .center-value { font-size: 24px !important; text-align: center; line-height: 1; word-wrap: break-word; padding: 5px; }
@@ -33,8 +31,6 @@ document.querySelector('.player-controls').appendChild(catchBtn);
 let playDirection = 1; 
 let pendingDraw = 0; 
 let unoStatus = { player: false, bot1: false, bot2: false, bot3: false, bot4: false };
-
-
 
 function buildDeck() {
     deck = [];
@@ -272,5 +268,20 @@ function startGame() {
         document.getElementById('game-message').textContent = "Play a card that matches color or value.";
     }, 1000);
 }
+
+function applyCardAction(card) {
+    if (card.value === 'reverse') {
+        playDirection *= -1;
+        document.getElementById('game-message').textContent = "Direction Reversed!";
+    } else if (card.value === 'skip') {
+        return true; 
+    } else if (card.value === 'draw2') {
+        pendingDraw += 2;
+    } else if (card.value === 'wild4') {
+        pendingDraw += 4;
+    }
+    return false; 
+}
+
 
 startGame();
