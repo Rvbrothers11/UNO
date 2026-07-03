@@ -170,20 +170,44 @@ document.getElementById('draw-button').onclick = () => {
     }
 };
 
-function passTurn() {
+function passTurn(skip = false) {
+    for (let key in players) {
+        if (players[key].length === 0) {
+            document.getElementById('turn-indicator').textContent = `${key.toUpperCase()} WINS!`;
+            document.getElementById('game-message').textContent = "Game Over!";
+            currentTurn = 'game_over';
+            return;
+        }
+    }
+
     let currentIndex = turnOrder.indexOf(currentTurn);
-    currentIndex = (currentIndex + 1) % turnOrder.length;
+    let step = skip ? 2 : 1;
+    
+    currentIndex = (currentIndex + (step * playDirection) + turnOrder.length) % turnOrder.length;
     currentTurn = turnOrder[currentIndex];
 
     document.getElementById('turn-indicator').textContent = `${currentTurn.toUpperCase()}'s Turn`;
+    
+    if (pendingDraw > 0) {
+        document.getElementById('game-message').textContent = `${currentTurn.toUpperCase()} draws ${pendingDraw} cards!`;
+        for(let i=0; i<pendingDraw; i++) {
+            if(deck.length > 0) players[currentTurn].push(deck.pop());
+        }
+        pendingDraw = 0;
+        renderHands();
+        setTimeout(() => passTurn(false), 1500); 
+        return;
+    }
+
     if (currentTurn !== 'player') {
         setTimeout(playBotTurn, 1500);
-    }
-    else {
+    } else {
         document.getElementById('turn-indicator').textContent = "Your Turn!";
         document.getElementById('game-message').textContent = "Play a card or draw.";
+        if (players.player.length > 1) unoStatus['player'] = false; 
     }
 }
+
 
 function playBotTurn() {
     let botHand = players[currentTurn];
