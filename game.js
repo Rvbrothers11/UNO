@@ -36,7 +36,7 @@ const endTurnBtn = document.createElement('button');
 endTurnBtn.id = 'end-turn-button';
 endTurnBtn.textContent = 'END TURN';
 endTurnBtn.style.background = '#e67e22';
-endTurnBtn.classList.add('hidden'); // Hidden until you stack
+endTurnBtn.classList.add('hidden'); 
 document.querySelector('.player-controls').appendChild(endTurnBtn);
 
 let cardsPlayedThisTurn = 0;
@@ -82,10 +82,7 @@ function renderHands() {
         cardEl.style.backgroundColor = hexColors[card.color];
         cardEl.onclick = () => playCard(index);
 
-        let displayValue = card.value.toUpperCase();
-        if (card.value === 'wild4') displayValue = '+4';
-        else if (card.value === 'draw2') displayValue = '+2';
-        else if (card.value === 'wild') displayValue = 'WILD';
+        let displayValue = getCardDisplay(card.value);
 
         cardEl.innerHTML = `
             <span class="corner top-left">${displayValue}</span>
@@ -94,7 +91,6 @@ function renderHands() {
             </div>
             <span class="corner bottom-right">${displayValue}</span>
         `;
-        
         playerHandDiv.appendChild(cardEl);
     });
 
@@ -102,11 +98,9 @@ function renderHands() {
     bots.forEach(botId => {
         const botHandDiv = document.getElementById(`hand-${botId}`);
         const countSpan = document.getElementById(`count-${botId}`);
-
         if (botHandDiv && countSpan) {
             botHandDiv.innerHTML = '';
             countSpan.textContent = players[botId].length;
-
             players[botId].forEach(() => {
                 const cardEl = document.createElement('div');
                 cardEl.className = 'card card-back';
@@ -117,12 +111,35 @@ function renderHands() {
     });
 }
 
+function updateDiscardPileUI() {
+    const topCard = discardPile[discardPile.length - 1];
+    const discardDiv = document.getElementById('discard-pile');
+    discardDiv.innerHTML = '';
+    const startCardEl = document.createElement('div');
+    startCardEl.className = 'card';
+    const hexColors = { 'red': '#e74c3c', 'blue': '#3498db', 'green': '#2ecc71', 'yellow': '#f1c40f', 'black': '#2c3e50'};
+    
+    const activeColor = topCard.chosenColor || topCard.color;
+    startCardEl.style.backgroundColor = hexColors[activeColor];
+
+    let displayValue = getCardDisplay(topCard.value);
+
+    startCardEl.innerHTML = `
+        <span class="corner top-left">${displayValue}</span>
+        <div class="center-oval">
+            <span class="center-value">${displayValue}</span>
+        </div>
+        <span class="corner bottom-right">${displayValue}</span>
+    `;
+    discardDiv.appendChild(startCardEl);
+}
+
+
 function isValidMove(selectedCard) {
     const topCard = discardPile[discardPile.length - 1];
     
     if (selectedCard.type === 'wild') return true;
     
-    // Check against chosen color if a wild was just played
     const activeColor = topCard.chosenColor || topCard.color; 
     return selectedCard.color === activeColor || selectedCard.value === topCard.value;
 }
@@ -175,7 +192,6 @@ document.querySelectorAll('.color-btn').forEach(btn => {
 });
 
 
-// Color Picker Menu Logic
 document.querySelectorAll('.color-btn').forEach(btn => {
     btn.onclick = (e) => {
         const chosenColor = e.target.getAttribute('data-color');
@@ -191,7 +207,6 @@ document.querySelectorAll('.color-btn').forEach(btn => {
     };
 });
 
-// Draw Card Button Logic
 document.getElementById('draw-button').onclick = () => {
     if (currentTurn !== 'player') return;
     if (deck.length > 0) {
@@ -282,33 +297,6 @@ function playBotTurn() {
         renderHands();
         setTimeout(() => passTurn(false), 1500);
     }
-}
-
-function updateDiscardPileUI() {
-    const topCard = discardPile[discardPile.length - 1];
-    const discardDiv = document.getElementById('discard-pile');
-    discardDiv.innerHTML = '';
-    const startCardEl = document.createElement('div');
-    startCardEl.className = 'card';
-    const hexColors = { 'red': '#e74c3c', 'blue': '#3498db', 'green': '#2ecc71', 'yellow': '#f1c40f', 'black': '#2c3e50'};
-    
-    const activeColor = topCard.chosenColor || topCard.color;
-    startCardEl.style.backgroundColor = hexColors[activeColor];
-
-    let displayValue = topCard.value.toUpperCase();
-    if (topCard.value === 'wild4') displayValue = '+4';
-    else if (topCard.value === 'draw2') displayValue = '+2';
-    else if (topCard.value === 'wild') displayValue = 'WILD';
-
-    startCardEl.innerHTML = `
-        <span class="corner top-left">${displayValue}</span>
-        <div class="center-oval">
-            <span class="center-value">${displayValue}</span>
-        </div>
-        <span class="corner bottom-right">${displayValue}</span>
-    `;
-    
-    discardDiv.appendChild(startCardEl);
 }
 
 function startGame() {
