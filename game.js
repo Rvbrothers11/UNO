@@ -258,7 +258,7 @@ function playBotTurn() {
                 document.getElementById('game-message').textContent = `${currentTurn.toUpperCase()} played a card... (They forgot UNO!)`;
             }
         } else {
-             document.getElementById('game-message').textContent = `${currentTurn.toUpperCase()} played a card.`;
+            document.getElementById('game-message').textContent = `${currentTurn.toUpperCase()} played a card.`;
         }
 
         let skip = applyCardAction(selectedCard);
@@ -271,8 +271,6 @@ function playBotTurn() {
         setTimeout(() => passTurn(false), 1500);
     }
 }
-
-
 
 function updateDiscardPileUI() {
     const topCard = discardPile[discardPile.length - 1];
@@ -336,6 +334,47 @@ function applyCardAction(card) {
     }
     return false; 
 }
+
+document.getElementById('uno-button').onclick = () => {
+    if (players.player.length <= 2) {
+        unoStatus['player'] = 'safe';
+        document.getElementById('game-message').textContent = "You yelled UNO!";
+    }
+};
+
+document.getElementById('catch-button').onclick = () => {
+    let caughtSomeone = false;
+    for (let key in players) {
+        if (players[key].length === 1 && unoStatus[key] === 'vulnerable') {
+            document.getElementById('game-message').textContent = `Caught ${key.toUpperCase()}! They draw 2.`;
+            for(let i=0; i<2; i++) if (deck.length>0) players[key].push(deck.pop());
+            unoStatus[key] = 'safe'; 
+            caughtSomeone = true;
+            renderHands();
+        }
+    }
+    if (!caughtSomeone) document.getElementById('game-message').textContent = "Nobody to catch!";
+};
+
+setInterval(() => {
+    if(currentTurn === 'game_over') return;
+    
+    let vulnerablePlayer = Object.keys(players).find(key => players[key].length === 1 && unoStatus[key] === 'vulnerable');
+    
+    if (vulnerablePlayer) { 
+        setTimeout(() => {
+            if (unoStatus[vulnerablePlayer] === 'vulnerable' && players[vulnerablePlayer].length === 1) { 
+                let catcher = ['bot1','bot2','bot3','bot4'][Math.floor(Math.random()*4)];
+                if(catcher === vulnerablePlayer) return; 
+                
+                document.getElementById('game-message').textContent = `${catcher.toUpperCase()} caught ${vulnerablePlayer.toUpperCase()}! Draw 2.`;
+                for(let i=0; i<2; i++) if (deck.length>0) players[vulnerablePlayer].push(deck.pop());
+                unoStatus[vulnerablePlayer] = 'safe';
+                renderHands();
+            }
+        }, Math.random() * 2000 + 1500);
+    }
+}, 2000);
 
 
 startGame();
