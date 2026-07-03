@@ -32,6 +32,18 @@ let playDirection = 1;
 let pendingDraw = 0; 
 let unoStatus = { player: false, bot1: false, bot2: false, bot3: false, bot4: false };
 
+const endTurnBtn = document.createElement('button');
+endTurnBtn.id = 'end-turn-button';
+endTurnBtn.textContent = 'END TURN';
+endTurnBtn.style.background = '#e67e22';
+endTurnBtn.classList.add('hidden'); // Hidden until you stack
+document.querySelector('.player-controls').appendChild(endTurnBtn);
+
+let cardsPlayedThisTurn = 0;
+let currentStackedValue = null;
+let accumulatedSkips = 0; 
+
+
 function buildDeck() {
     deck = [];
     for (let color of colors) {
