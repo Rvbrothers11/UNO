@@ -5,9 +5,9 @@
 }
 
 body {
-    background-color: #1a1a2e;
+    background-color: #1a1a2e; /* Dark background */
     color: white;
-    font-family: 'Segeo UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     height: 100vh;
     display: flex;
     flex-direction: column;
@@ -36,8 +36,18 @@ body {
     margin: 20px auto;
     background: radial-gradient(ellipse at center, #2ecc71 0%, #1e8449 100%);
     border-radius: 40%;
-    border: 15px solid #5c4033;
+    border: 15px solid #5c4033; /* Wooden rim */
     box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.5), 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+#center-play-area {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    gap: 40px;
+    align-items: center;
 }
 
 .player-container {
@@ -64,40 +74,126 @@ body {
     margin-left: 5px;
 }
 
+/* Positioning */
 .human.bottom {
     bottom: -10px;
     left: 50%;
     transform: translateX(-50%);
 }
-
 .bot.left {
     left: 20px;
     top: 50%;
     transform: translateY(-50%);
 }
-
-.bot.left .hand, .bot.right .hand {
-    flex-direction: column;
-    gap: -70px;
-}
-
 .bot.top-left {
     top: 20px;
     left: 25%;
     transform: translateX(-50%);
 }
-
 .bot.top-right {
     top: 20px;
     right: 25%;
     transform: translateX(50%);
 }
-
 .bot.right {
     right: 20px;
     top: 50%;
-    transform: translateY(-50%)
+    transform: translateY(-50%);
 }
+
+.hand {
+    display: flex;
+    gap: -40px; 
+    justify-content: center;
+}
+
+.human .card:hover {
+    transform: translateY(-25px);
+    z-index: 10;
+    cursor: pointer;
+}
+
+.bot .hand {
+    position: relative;
+    width: 50px;
+    height: 75px;
+    display: block; 
+    margin-top: 5px;
+}
+
+
+.bot .card {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 50px;
+    height: 75px;
+    border-width: 3px;
+    font-size: 14px;
+    border-radius: 6px;
+    box-shadow: -2px 2px 4px rgba(0,0,0,0.5);
+}
+
+
+.bot .card:nth-child(even) {
+    transform: rotate(4deg) translate(2px, 1px);
+}
+.bot .card:nth-child(3n) {
+    transform: rotate(-3deg) translate(-1px, 2px);
+}
+
+.player-controls {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    margin-bottom: 15px;
+    position: relative;
+    z-index: 100; 
+}
+
+button {
+    padding: 10px 20px;
+    background: #e74c3c;
+    color: white;
+    border: 2px solid white;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    text-transform: uppercase;
+    transition: background 0.2s;
+}
+button:hover { background: #c0392b; }
+button#draw-button { background: #3498db; }
+button#draw-button:hover { background: #2980b9; }
+
+#color-picker {
+    position: absolute;
+    background: rgba(0, 0, 0, 0.9);
+    padding: 20px;
+    border-radius: 15px;
+    text-align: center;
+    z-index: 100;
+}
+.hidden { display: none !important; }
+
+.color-options {
+    display: flex;
+    gap: 15px;
+    margin-top: 15px;
+}
+.color-btn {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    border: 3px solid white;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+.color-btn:hover { transform: scale(1.2); }
+.color-btn.red { background: #e74c3c; }
+.color-btn.blue { background: #3498db; }
+.color-btn.green { background: #2ecc71; }
+.color-btn.yellow { background: #f1c04f; }
 
 .hand {
     display: flex;
@@ -112,14 +208,12 @@ body {
     border-radius: 10px;
     border: 5px solid white;
     box-shadow: -3px 3px 10px rgba(0, 0, 0, 0.4);
+    position: relative;
+    transition: transform 0.2s ease;
     display: flex;
     justify-content: center;
     align-items: center;
-    font-size: 32px;
-    font-weight: 900;
-    color: black;
-    position: relative;
-    transition: transform 0.2s ease;
+    overflow: hidden;
 }
 
 .human .card:hover {
@@ -128,123 +222,22 @@ body {
     cursor: pointer;
 }
 
-.card-back {
-    background: radial-gradient(circle, #e74c3c 30%, #c0392b 70%);
-    color: #f1c40f;
-    text-shadow: 2px 2px 0 #000;
-    font-style: italic;
-    border: 5px solid white;
-}
-
-#center-play-area {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    display: flex;
-    gap: 40px;
-    align-items: center;
-}
-
-#color-picker {
-    position: absolute;
-    background: rgba(0, 0, 0, 0.9);
-    padding: 20px;
-    border-radius: 15px;
-    text-align: center;
-    z-index: 100;
-}
-
-.hidden {
-    display: none !important;
-}
-
-.color-options {
-    display: flex;
-    gap: 15px;
-    margin-top: 15px;
-}
-
-.color-btn {
-    width: 50px;
-    height: 50px;
-    border-radius: 50%;
+.center-oval {
+    width: 95%;
+    height: 75%;
     border: 3px solid white;
-    cursor: pointer;
-    transition: transform 0.2s;
-}
-
-.color-btn:hover {
-    transform: scale(1.2);
-}
-
-.color-btn.red {
-    background: #e74c3c;
-}
-.color-btn.blue {
-    background: #3498db;
-}
-.color-btn.green {
-    background: #2ecc71;
-}
-.color-btn.yellow {
-    background: #f1c04f;
-}
-
-.player-controls {
+    border-radius: 50%;
+    transform: rotate(-30deg);
     display: flex;
-    gap: 15px;
+    justify-content: center;
     align-items: center;
-    margin-bottom: 15px;
 }
 
-button {
-    padding: 10px 20px;
-    background: #e74c3c;
+.center-value {
+    transform: rotate(30deg);
+    font-size: 40px;
+    font-weight: 900;
     color: white;
-    border: 2px solid white;
-    border-radius: 8px;
-    cursor: pointer;
-    font-weight: bold;
-    text-transform: uppercase;
-    transition: background 0.2s;
+    text-shadow: 2px 2px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 3px 4px 4px rgba(0,0,0,0.5);
 }
 
-button:hover {
-    background: #c0392b;
-}
-
-button#draw-button {
-    background: #3498db;
-}
-
-button#draw-button:hover {
-    background: #2980b9;
-}
-
-.bot .card {
-    width: 45px;
-    height: 65px;
-    border-width: 3px;
-    font-size: 14px;
-    border-radius: 6px;
-}
-
-.bot.left .hand, .bot.right .hand {
-    flex-direction: column;
-    gap: -45px;
-}
-
-.bot.top-left .hand, .bot.top-right .hand {
-    flex-direction: row;
-    gap: -25px;
-}
-
-.player-controls {
-    display: flex;
-    gap: 15px;
-    align-items: center;
-    margin-bottom: 15px;
-    position: relative;
-    z-index: 100;
-}
