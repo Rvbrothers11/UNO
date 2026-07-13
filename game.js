@@ -191,22 +191,6 @@ document.querySelectorAll('.color-btn').forEach(btn => {
     };
 });
 
-
-document.querySelectorAll('.color-btn').forEach(btn => {
-    btn.onclick = (e) => {
-        const chosenColor = e.target.getAttribute('data-color');
-        const topCard = discardPile[discardPile.length - 1];
-        
-        topCard.chosenColor = chosenColor; 
-        
-        document.getElementById('color-picker').classList.add('hidden'); 
-        updateDiscardPileUI(); 
-        
-        document.getElementById('game-message').textContent = `You chose ${chosenColor.toUpperCase()}! Waiting for bots...`;
-        passTurn(); 
-    };
-});
-
 document.getElementById('draw-button').onclick = () => {
     if (currentTurn !== 'player') return;
     if (deck.length > 0) {
@@ -323,7 +307,7 @@ function startGame() {
 
 function getCardDisplay(cardValue) {
     if (cardValue === 'wild4') return '+4';
-    if (cardCard === 'draw2') return '+2';
+    if (cardValue === 'draw2') return '+2';
     if (cardValue === 'wild') return 'WILD';
     if (cardValue === 'reverse') return '⇄';
     if (cardValue === 'skip') return '⊘';
@@ -331,16 +315,22 @@ function getCardDisplay(cardValue) {
 }
 
 function applyCardAction(card) {
+    let skipTurn = false;
     if (card.value === 'reverse') {
         playDirection *= -1; 
         document.getElementById('game-message').textContent = "Direction Reversed!";
     } else if (card.value === 'skip') {
         accumulatedSkips += 1;
+        skipTurn = true;
     } else if (card.value === 'draw2') {
         pendingDraw += 2;
+        skipTurn = true;
     } else if (card.value === 'wild4') {
         pendingDraw += 4;
+        skipTurn = true;
     }
+
+    return skipTurn;
 }
 
 
