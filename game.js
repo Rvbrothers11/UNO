@@ -2,6 +2,7 @@ const colors = ['red', 'blue', 'green', 'yellow'];
 const values = ['0', '1', '1', '2', '2', '3', '3', '4', '4', '5', '5', '6', '6', '7', '7', '8', '8', '9', '9', 'skip', 'skip', 'reverse', 'reverse', 'draw2', 'draw2'];
 const wilds = ['wild', 'wild', 'wild', 'wild', 'wild4', 'wild4', 'wild4', 'wild4'];
 
+let hasDrawnThisTurn = false;
 let deck = [];
 let discardPile = [];
 let players = {
@@ -31,6 +32,11 @@ document.querySelector('.player-controls').appendChild(catchBtn);
 let playDirection = 1; 
 let pendingDraw = 0; 
 let unoStatus = { player: false, bot1: false, bot2: false, bot3: false, bot4: false };
+let currentStackedValue = null;
+let accumulatedSkips = 0;
+let hasPlayedThisTurn = false;
+let turnPlayedValue = null;
+let hasDrawnThisTurn = false;
 
 const endTurnBtn = document.createElement('button');
 endTurnBtn.id = 'end-turn-button';
@@ -136,8 +142,10 @@ function updateDiscardPileUI() {
 
 
 function isValidMove(selectedCard) {
+    if (pendingDraw > 0) {
+        return selectedCard.value === currentStackedValue;
+    }   
     const topCard = discardPile[discardPile.length - 1];
-    
     if (selectedCard.type === 'wild') return true;
     
     const activeColor = topCard.chosenColor || topCard.color; 
