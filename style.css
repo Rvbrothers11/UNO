@@ -74,7 +74,6 @@ body {
     margin-left: 5px;
 }
 
-/* Positioning */
 .human.bottom {
     bottom: -10px;
     left: 50%;
@@ -101,7 +100,6 @@ body {
     transform: translateY(-50%);
 }
 
-/* Standard Player Hand */
 .hand {
     display: flex;
     gap: -40px;
@@ -129,7 +127,6 @@ body {
     cursor: pointer;
 }
 
-/* Realistic Card Elements */
 .center-oval {
     width: 95%;
     height: 75%;
@@ -156,8 +153,12 @@ body {
     color: white;
     text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
 }
-.corner.top-left { top: 4px; left: 6px; }
-.corner.bottom-right { bottom: 4px; right: 6px; transform: rotate(180deg); }
+.corner.top-left { 
+    top: 4px; left: 6px; 
+}
+.corner.bottom-right { 
+    bottom: 4px; right: 6px; transform: rotate(180deg); 
+}
 
 .card-back {
     background-color: #111; 
@@ -171,7 +172,6 @@ body {
     letter-spacing: -1px;
 }
 
-/* Bot Stacked Decks */
 .bot .hand {
     position: relative;
     width: 50px;
@@ -192,10 +192,13 @@ body {
     box-shadow: -2px 2px 4px rgba(0,0,0,0.5);
 }
 
-.bot .card:nth-child(even) { transform: rotate(4deg) translate(2px, 1px); }
-.bot .card:nth-child(3n) { transform: rotate(-3deg) translate(-1px, 2px); }
+.bot .card:nth-child(even) { 
+    transform: rotate(4deg) translate(2px, 1px); 
+}
+.bot .card:nth-child(3n) { 
+    transform: rotate(-3deg) translate(-1px, 2px); 
+}
 
-/* UI & Buttons */
 .player-controls {
     display: flex;
     gap: 15px;
@@ -216,11 +219,19 @@ button {
     text-transform: uppercase;
     transition: background 0.2s;
 }
-button:hover { background: #c0392b; }
-button#draw-button { background: #3498db; }
-button#draw-button:hover { background: #2980b9; }
 
-/* Color Picker Menu */
+button:hover { 
+    background: #c0392b; 
+}
+
+button#draw-button { 
+    background: #3498db; 
+}
+
+button#draw-button:hover { 
+    background: #2980b9; 
+}
+
 #color-picker {
     position: absolute;
     background: rgba(0, 0, 0, 0.9);
@@ -229,13 +240,17 @@ button#draw-button:hover { background: #2980b9; }
     text-align: center;
     z-index: 100;
 }
-.hidden { display: none !important; }
+
+.hidden { 
+    display: none !important; 
+}
 
 .color-options {
     display: flex;
     gap: 15px;
     margin-top: 15px;
 }
+
 .color-btn {
     width: 50px;
     height: 50px;
@@ -244,8 +259,18 @@ button#draw-button:hover { background: #2980b9; }
     cursor: pointer;
     transition: transform 0.2s;
 }
-.color-btn:hover { transform: scale(1.2); }
-.color-btn.red { background: #e74c3c; }
-.color-btn.blue { background: #3498db; }
-.color-btn.green { background: #2ecc71; }
-.color-btn.yellow { background: #f1c04f; }
+.color-btn:hover { 
+    transform: scale(1.2); 
+}
+.color-btn.red { 
+    background: #e74c3c; 
+}
+.color-btn.blue { 
+    background: #3498db; 
+}
+.color-btn.green { 
+    background: #2ecc71; 
+}
+.color-btn.yellow { 
+    background: #f1c04f; 
+}
