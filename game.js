@@ -2,7 +2,6 @@ const colors = ['red', 'blue', 'green', 'yellow'];
 const values = ['0', '1', '1', '2', '2', '3', '3', '4', '4', '5', '5', '6', '6', '7', '7', '8', '8', '9', '9', 'skip', 'skip', 'reverse', 'reverse', 'draw2', 'draw2'];
 const wilds = ['wild', 'wild', 'wild', 'wild', 'wild4', 'wild4', 'wild4', 'wild4'];
 
-let hasDrawnThisTurn = false;
 let deck = [];
 let discardPile = [];
 let players = {
@@ -29,6 +28,13 @@ catchBtn.textContent = 'CATCH!';
 catchBtn.style.background = '#8e44ad';
 document.querySelector('.player-controls').appendChild(catchBtn);
 
+const endTurnBtn = document.createElement('button');
+endTurnBtn.id = 'end-turn-button';
+endTurnBtn.textContent = 'END TURN';
+endTurnBtn.style.background = '#e67e22';
+endTurnBtn.classList.add('hidden'); 
+document.querySelector('.player-controls').appendChild(endTurnBtn);
+
 let playDirection = 1; 
 let pendingDraw = 0; 
 let unoStatus = { player: false, bot1: false, bot2: false, bot3: false, bot4: false };
@@ -37,18 +43,6 @@ let accumulatedSkips = 0;
 let hasPlayedThisTurn = false;
 let turnPlayedValue = null;
 let hasDrawnThisTurn = false;
-
-const endTurnBtn = document.createElement('button');
-endTurnBtn.id = 'end-turn-button';
-endTurnBtn.textContent = 'END TURN';
-endTurnBtn.style.background = '#e67e22';
-endTurnBtn.classList.add('hidden'); 
-document.querySelector('.player-controls').appendChild(endTurnBtn);
-
-let cardsPlayedThisTurn = 0;
-let currentStackedValue = null;
-let accumulatedSkips = 0; 
-
 
 function buildDeck() {
     deck = [];
@@ -140,6 +134,14 @@ function updateDiscardPileUI() {
     discardDiv.appendChild(startCardEl);
 }
 
+function getCardDisplay(cardValue) {
+    if (cardValue === 'wild4') return '+4';
+    if (cardValue === 'draw2') return '+2';
+    if (cardValue === 'wild') return 'WILD';
+    if (cardValue === 'reverse') return '⇄';
+    if (cardValue === 'skip') return '⊘';
+    return cardValue.toUpperCase();
+}
 
 function isValidMove(selectedCard) {
     if (pendingDraw > 0) {
@@ -152,35 +154,60 @@ function isValidMove(selectedCard) {
     return selectedCard.color === activeColor || selectedCard.value === topCard.value;
 }
 
+function applyCardAction(card) {
+    if (card.value === 'reverse') {
+        playDirection *= -1; 
+        document.getElementById('game-message').textContent = "Direction Reversed!";
+    } else if (card.value === 'skip') {
+        accumulatedSkips += 1;
+        skipTurn = true;
+    } else if (card.value === 'draw2') {
+        pendingDraw += 2;
+        skipTurn = true;
+    } else if (card.value === 'wild4') {
+        pendingDraw += 4;
+        skipTurn = true;
+    }
+}
+
 function playCard(index) {
     if (currentTurn !== 'player') return;
     const selectedCard = players.player[index];
-    
-    if (isValidMove(selectedCard)) {
-        players.player.splice(index, 1);
-        discardPile.push(selectedCard);
-        renderHands(); 
-        
-        if (players.player.length === 1 && unoStatus['player'] !== 'safe') {
-            unoStatus['player'] = 'vulnerable';
-        }
 
-        if (selectedCard.type === 'wild') {
-            document.getElementById('color-picker').classList.remove('hidden');
-            document.getElementById('game-message').textContent = "Choose a color!";
-        } else {
-            updateDiscardPileUI();
-            let skip = applyCardAction(selectedCard);
-            passTurn(skip);
+    if (hasPlayedThisTurn) {
+        if (selectedCard.value !== turnPlayedValue) {
+            document.getElementById('game-message').textContent = "You can only stack cards of the exact same value!";
+            return;
         }
     }
     else {
-        document.getElementById('game-message').textContent = "Nope! Color or number must match. Try again!";
-             document.getElementById('game-message').style.color = "#e74c3c";
-        setTimeout(() => {
-            document.getElementById('game-message').style.color = "#f1c40f";
-            document.getElementById('game-message').textContent = "Play a card that matches color or value.";
-        }, 1500);
+        if (!isValidMove(SelectedCard)) {
+            document.getElementById('game-message').textContent = "Nope! Color or number must match. Try again!"
+            return;
+        }
+    }
+
+    players.player.splice(index, 1);
+    discardPile.push(selectedCard);
+    renderHands();
+
+    hasPlayedThisTurn = true;
+    turnPlayedValue = selectedCard.value;
+    endTurnBtn.classList.remove('hidden');
+    document.getElementById('draw-button').classList.add('hidden');
+
+    if (players.player.length === 1 && unoStatus['player'] !== 'safe') {
+        unoStatus['player'] = 'vulnerable';
+    }
+
+    if (selectedCard.type === 'wild') {
+        document.getElementById('color-picker').classList.remove('hidden');
+        document.getElementById('game-message').textContent = "Choose a color!";
+    }
+    else {
+        updateDiscardPileUI();
+        applyCardAction(selectedCard);
+        document.getElementById('game-message').textContent = "Play another matching card or click End Turn.";
     }
 }
 
@@ -193,19 +220,36 @@ document.querySelectorAll('.color-btn').forEach(btn => {
         document.getElementById('color-picker').classList.add('hidden'); 
         updateDiscardPileUI(); 
         
-        let skip = applyCardAction(topCard);
+        applyCardAction(topCard);
         document.getElementById('game-message').textContent = `You chose ${chosenColor.toUpperCase()}!`;
-        passTurn(skip); 
     };
 });
 
-document.getElementById('draw-button').onclick = () => {
+endTurnBtn.onclick = () => {
     if (currentTurn !== 'player') return;
+    if (!document.getElementById('color-picker').classList.contains('hidden')) return;
+    passTurn();
+};
+
+document.getElementById('draw-button').onclick = () => {
+    if (currentTurn !== 'player' || hasDrawnThisTurn) return;
+    if (pendingDraw > 0) {
+        document.getElementById('game-message').textContent = `You drew ${pendingDraw} cards!`;
+        for (let i = 0; i < pendingDraw; i++) {
+            if (deck.length > 0) players.player.push(deck.pop());
+        }
+        pendingDraw = 0;
+        currentStackedValue = null;
+        renderHands();
+        setTimeout(() => passTurn(), 1000);
+        return;
+    }
+
     if (deck.length > 0) {
         players.player.push(deck.pop());
         renderHands();
+        hasDrawnThisTurn = true;
         document.getElementById('game-message').textContent = "You drew a card.";
-        passTurn();
     }
 };
 
@@ -312,35 +356,6 @@ function startGame() {
         document.getElementById('game-message').textContent = "Play a card that matches color or value.";
     }, 1000);
 }
-
-function getCardDisplay(cardValue) {
-    if (cardValue === 'wild4') return '+4';
-    if (cardValue === 'draw2') return '+2';
-    if (cardValue === 'wild') return 'WILD';
-    if (cardValue === 'reverse') return '⇄';
-    if (cardValue === 'skip') return '⊘';
-    return cardValue.toUpperCase();
-}
-
-function applyCardAction(card) {
-    let skipTurn = false;
-    if (card.value === 'reverse') {
-        playDirection *= -1; 
-        document.getElementById('game-message').textContent = "Direction Reversed!";
-    } else if (card.value === 'skip') {
-        accumulatedSkips += 1;
-        skipTurn = true;
-    } else if (card.value === 'draw2') {
-        pendingDraw += 2;
-        skipTurn = true;
-    } else if (card.value === 'wild4') {
-        pendingDraw += 4;
-        skipTurn = true;
-    }
-
-    return skipTurn;
-}
-
 
 document.getElementById('uno-button').onclick = () => {
     if (players.player.length <= 2) {
