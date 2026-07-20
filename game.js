@@ -28,6 +28,12 @@ catchBtn.textContent = 'CATCH!';
 catchBtn.style.background = '#8e44ad';
 document.querySelector('.player-controls').appendChild(catchBtn);
 
+const resetBtn = document.createElement('button');
+resetBtn.id = 'reset-btn';
+resetBtn.textContent = 'NEW GAME';
+resetBtn.style.background = '#2c3e50';
+document.querySelector('.player-controls').appendChild(resetBtn);
+
 const endTurnBtn = document.createElement('button');
 endTurnBtn.id = 'end-turn-button';
 endTurnBtn.textContent = 'END TURN';
@@ -438,5 +444,28 @@ setInterval(() => {
         }, Math.random() * 2000 + 1500);
     }
 }, 2000);
+
+function resetGame() {
+    deck = [];
+    discardPile = [];
+    player = {
+        player: [], bot2: [], bot3: [], bot4: []
+    };
+
+    currentTurn = 'player';
+    playDirection = 1;
+    pendingDraw = 0;
+    accumulatedSkips = 0;
+    currentStackedValue = null;
+    hasPlayedThisTurn = false;
+    hasDrawnThisTurn = false;
+    turnPlayedValue = null;
+    unoStatus = { player: false, bot1: false, bot2: false, bot3: false, bot4: false};
+
+    endTurnBtn.classList.add('hidden');
+    document.getElementById('draw-button').classList.remove('hidden');
+    document.getElementById('color-picker').classList.add('hidden');
+}
+resetBtn.onclick = resetGame;
 
 startGame();
