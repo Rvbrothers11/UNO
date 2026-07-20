@@ -306,7 +306,43 @@ function passTurn(skip = false) {
 function playBotTurn() {
     if (currentTurn === 'game_over') return;
     let botHand = players[currentTurn];
-    let playedCardIndex = -1;
+    let playedCardIndex = [];
+
+    if (pendingDraw > 0) {
+        let canStackPenalty = botHand.some(c => c.value === currentStackedValue);
+        if (canStackPenalty) {
+            for (let i = botHand.length - 1; i >= 0; i--) {
+                if (botHand[i].value === currentStackedValue) {
+                    playedCards.push(botHand.splice(i, 1)[0]);
+                }
+            }
+        }
+        else {
+            document.getElementById('game-message').textContent = `${currentTurn.toUpperCase()} draws ${pendingDraw} cards!`;
+            for (let i = 0; i < pendingDraw; i++) {
+                if (deck.length > 0) botHand.push(deck.pop());
+            }
+            pendingDraw = 0;
+            currentStackedValue = null;
+            updateDiscardPileUI();
+            renderHands();
+            setTimeout(() => passTurn(), 1500);
+            return;
+        }
+    }
+    else {
+        let firstCardIndex = botHand.findIndex(c => isValidMove(c));
+        if (firstCardIndex !== -1) {
+            let matchValue = botHand[firstCardIndex].value;
+            for (let i = botHand.length - 1; i >= 0; i--) {
+                if (botHand[i].value === matchValue) {
+                    playedCards.push(botHand.splice(i, 1)[0]);
+                }
+            }
+        }
+    }
+
+    
 
     for (let i = 0; i < botHand.length; i++) {
         if (isValidMove(botHand[i])) { playedCardIndex = i; break; }
