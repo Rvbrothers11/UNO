@@ -181,7 +181,7 @@ function playCard(index) {
         }
     }
     else {
-        if (!isValidMove(SelectedCard)) {
+        if (!isValidMove(selectedCard)) {
             document.getElementById('game-message').textContent = "Nope! Color or number must match. Try again!"
             return;
         }
@@ -306,7 +306,7 @@ function passTurn(skip = false) {
 function playBotTurn() {
     if (currentTurn === 'game_over') return;
     let botHand = players[currentTurn];
-    let playedCardIndex = [];
+    let playedCards = [];
 
     if (pendingDraw > 0) {
         let canStackPenalty = botHand.some(c => c.value === currentStackedValue);
@@ -342,20 +342,15 @@ function playBotTurn() {
         }
     }
 
-    
-
-    for (let i = 0; i < botHand.length; i++) {
-        if (isValidMove(botHand[i])) { playedCardIndex = i; break; }
-    }
-    
-    if (playedCardIndex !== -1) {
-        let selectedCard = botHand.splice(playedCardIndex, 1)[0];
+    if (playedCards.length > 0) {
+        playedCards.forEach(card => {
+            if (card.type === 'wild') {
+                card.chosenColor = colors[Math.floor(Math.random() * colors.length)];
+            }
+            discardPile.push(card);
+            applyCardAction(card);
+        });
         
-        if (selectedCard.type === 'wild') {
-            selectedCard.chosenColor = colors[Math.floor(Math.random() * colors.length)];
-        }
-        
-        discardPile.push(selectedCard);
         updateDiscardPileUI();
         renderHands();
 
@@ -371,8 +366,7 @@ function playBotTurn() {
             document.getElementById('game-message').textContent = `${currentTurn.toUpperCase()} played a card.`;
         }
 
-        let skip = applyCardAction(selectedCard);
-        setTimeout(() => passTurn(skip), 1500);
+        setTimeout(() => passTurn(), 1500);
     } else {
         if (deck.length > 0) botHand.push(deck.pop());
         document.getElementById('game-message').textContent = `${currentTurn.toUpperCase()} drew a card.`;
@@ -389,7 +383,7 @@ function startGame() {
     dealCards();
 
     let startingCard = deck.pop();
-    while (startingCard.type === 'wild') {
+    while (startingCard.type === 'wild' || startingCard.value === 'skip' || startingCard.value === 'reverse' || startingCard.value === 'draw2') {
         deck.unshift(startingCard);
         startingCard = deck.pop();
     }
@@ -444,6 +438,5 @@ setInterval(() => {
         }, Math.random() * 2000 + 1500);
     }
 }, 2000);
-
 
 startGame();
