@@ -50,6 +50,19 @@ let hasPlayedThisTurn = false;
 let turnPlayedValue = null;
 let hasDrawnThisTurn = false;
 
+function safeDraw(playerKey, amount) {
+    for (let i = 0; i < amount; i++) {
+        if (deck.length === 0) {
+            const topCard = discardPile.pop();
+            deck = [...discardPile];
+            discardPile = [topCard];
+            shuffleDeck();
+            if (deck.length === 0) break;
+        }
+        players[playerKey].push(deck.pop());
+    }
+}
+
 function buildDeck() {
     deck = [];
     for (let color of colors) {
@@ -164,15 +177,17 @@ function applyCardAction(card) {
     if (card.value === 'reverse') {
         playDirection *= -1; 
         document.getElementById('game-message').textContent = "Direction Reversed!";
-    } else if (card.value === 'skip') {
+    } 
+    else if (card.value === 'skip') {
         accumulatedSkips += 1;
-        skipTurn = true;
-    } else if (card.value === 'draw2') {
+    } 
+    else if (card.value === 'draw2') {
         pendingDraw += 2;
-        skipTurn = true;
-    } else if (card.value === 'wild4') {
+        currentStackedValue = 'draw2';
+    } 
+    else if (card.value === 'wild4') {
         pendingDraw += 4;
-        skipTurn = true;
+        currentStackedValue = 'wild4';
     }
 }
 
@@ -185,10 +200,10 @@ function playCard(index) {
             document.getElementById('game-message').textContent = "You can only stack cards of the exact same value!";
             return;
         }
-    }
+    } 
     else {
         if (!isValidMove(selectedCard)) {
-            document.getElementById('game-message').textContent = "Nope! Color or number must match. Try again!"
+            document.getElementById('game-message').textContent = "Nope! Color or number must match. Try again!";
             return;
         }
     }
@@ -209,7 +224,7 @@ function playCard(index) {
     if (selectedCard.type === 'wild') {
         document.getElementById('color-picker').classList.remove('hidden');
         document.getElementById('game-message').textContent = "Choose a color!";
-    }
+    } 
     else {
         updateDiscardPileUI();
         applyCardAction(selectedCard);
@@ -241,9 +256,7 @@ document.getElementById('draw-button').onclick = () => {
     if (currentTurn !== 'player' || hasDrawnThisTurn) return;
     if (pendingDraw > 0) {
         document.getElementById('game-message').textContent = `You drew ${pendingDraw} cards!`;
-        for (let i = 0; i < pendingDraw; i++) {
-            if (deck.length > 0) players.player.push(deck.pop());
-        }
+        safeDraw('player', pendingDraw);
         pendingDraw = 0;
         currentStackedValue = null;
         renderHands();
@@ -251,17 +264,16 @@ document.getElementById('draw-button').onclick = () => {
         return;
     }
 
-    if (deck.length > 0) {
-        players.player.push(deck.pop());
-        renderHands();
-        hasDrawnThisTurn = true;
-        document.getElementById('game-message').textContent = "You drew a card.";
-        document.getElementById('draw-button').classList.add('hidden');
-        endTurnBtn.classList.remove('hidden');
-    }
+    safeDraw('player', 1);
+    renderHands();
+    hasDrawnThisTurn = true;
+    document.getElementById('game-message').textContent = "You drew a card.";
+    document.getElementById('draw-button').classList.add('hidden');
+    endTurnBtn.classList.remove('hidden');
+    
 };
 
-function passTurn(skip = false) {
+function passTurn() {
     for (let key in players) {
         if (players[key].length === 0) {
             document.getElementById('turn-indicator').textContent = `${key.toUpperCase()} WINS!`;
@@ -272,7 +284,7 @@ function passTurn(skip = false) {
     }
 
     let currentIndex = turnOrder.indexOf(currentTurn);
-    let step = skip ? 2 : 1;
+    let step = 1 + accumulatedSkips; 
     accumulatedSkips = 0;
     
     currentIndex = (currentIndex + (step * playDirection) + turnOrder.length) % turnOrder.length;
@@ -296,18 +308,17 @@ function passTurn(skip = false) {
             let canStack = players.player.some(c => c.value === currentStackedValue);
             if (canStack) {
                 document.getElementById('game-message').textContent = `Stack a +${currentStackedValue==='draw2'?2:4} or click Draw to take ${pendingDraw} cards!`;
-            }
+            } 
             else {
                 document.getElementById('game-message').textContent = `You must draw ${pendingDraw} cards! Click Draw.`;
             }
-        }
+        } 
         else {
             document.getElementById('game-message').textContent = "Play a card or draw.";
         }
         if (players.player.length > 1) unoStatus['player'] = false; 
     }
 }
-
 
 function playBotTurn() {
     if (currentTurn === 'game_over') return;
@@ -322,12 +333,9 @@ function playBotTurn() {
                     playedCards.push(botHand.splice(i, 1)[0]);
                 }
             }
-        }
-        else {
+        } else {
             document.getElementById('game-message').textContent = `${currentTurn.toUpperCase()} draws ${pendingDraw} cards!`;
-            for (let i = 0; i < pendingDraw; i++) {
-                if (deck.length > 0) botHand.push(deck.pop());
-            }
+            safeDraw(currentTurn, pendingDraw);
             pendingDraw = 0;
             currentStackedValue = null;
             updateDiscardPileUI();
@@ -335,8 +343,7 @@ function playBotTurn() {
             setTimeout(() => passTurn(), 1500);
             return;
         }
-    }
-    else {
+    } else {
         let firstCardIndex = botHand.findIndex(c => isValidMove(c));
         if (firstCardIndex !== -1) {
             let matchValue = botHand[firstCardIndex].value;
@@ -349,6 +356,7 @@ function playBotTurn() {
     }
 
     if (playedCards.length > 0) {
+        let wasStacking = pendingDraw > 0;
         playedCards.forEach(card => {
             if (card.type === 'wild') {
                 card.chosenColor = colors[Math.floor(Math.random() * colors.length)];
@@ -364,21 +372,29 @@ function playBotTurn() {
             if (Math.random() > 0.2) {
                 unoStatus[currentTurn] = 'safe';
                 document.getElementById('game-message').textContent = `${currentTurn.toUpperCase()} yells UNO!`;
-            } else {
+            } 
+            else {
                 unoStatus[currentTurn] = 'vulnerable';
                 document.getElementById('game-message').textContent = `${currentTurn.toUpperCase()} played a card... (They forgot UNO!)`;
             }
-        } else {
-            document.getElementById('game-message').textContent = `${currentTurn.toUpperCase()} played a card.`;
+        } 
+        else {
+            if (wasStacking) {
+                document.getElementById('game-message').textContent = `Oh no! ${currentTurn.toUpperCase()} stacked! Next player draws ${pendingDraw}!`;
+            }
+            else {
+                document.getElementById('game-message').textContent = `${currentTurn.toUpperCase()} played ${playedCards.length} card(s).`;
+            }
         }
 
-        setTimeout(() => passTurn(), 1500);
-    } else {
-        if (deck.length > 0) botHand.push(deck.pop());
+        setTimeout(() => passTurn(), 2000);
+    } 
+    else {
+        safeDraw(currentTurn, 1);
         document.getElementById('game-message').textContent = `${currentTurn.toUpperCase()} drew a card.`;
         updateDiscardPileUI();
         renderHands();
-        setTimeout(() => passTurn(false), 1500);
+        setTimeout(() => passTurn(), 1500);
     }
 }
 
@@ -416,7 +432,7 @@ document.getElementById('catch-button').onclick = () => {
     for (let key in players) {
         if (players[key].length === 1 && unoStatus[key] === 'vulnerable') {
             document.getElementById('game-message').textContent = `Caught ${key.toUpperCase()}! They draw 2.`;
-            for(let i=0; i<2; i++) if (deck.length>0) players[key].push(deck.pop());
+            safeDraw(key, 2);
             unoStatus[key] = 'safe'; 
             caughtSomeone = true;
             renderHands();
@@ -437,7 +453,7 @@ setInterval(() => {
                 if(catcher === vulnerablePlayer) return; 
                 
                 document.getElementById('game-message').textContent = `${catcher.toUpperCase()} caught ${vulnerablePlayer.toUpperCase()}! Draw 2.`;
-                for(let i=0; i<2; i++) if (deck.length>0) players[vulnerablePlayer].push(deck.pop());
+                safeDraw(vulnerablePlayer, 2);
                 unoStatus[vulnerablePlayer] = 'safe';
                 renderHands();
             }
@@ -448,8 +464,9 @@ setInterval(() => {
 function resetGame() {
     deck = [];
     discardPile = [];
-    player = {
-        player: [], bot2: [], bot3: [], bot4: []
+    
+    players = {
+        player: [], bot1: [], bot2: [], bot3: [], bot4: []
     };
 
     currentTurn = 'player';
@@ -465,7 +482,10 @@ function resetGame() {
     endTurnBtn.classList.add('hidden');
     document.getElementById('draw-button').classList.remove('hidden');
     document.getElementById('color-picker').classList.add('hidden');
+    
+    startGame(); 
 }
+
 resetBtn.onclick = resetGame;
 
 startGame();
