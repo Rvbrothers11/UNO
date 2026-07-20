@@ -250,6 +250,8 @@ document.getElementById('draw-button').onclick = () => {
         renderHands();
         hasDrawnThisTurn = true;
         document.getElementById('game-message').textContent = "You drew a card.";
+        document.getElementById('draw-button').classList.add('hidden');
+        endTurnBtn.classList.remove('hidden');
     }
 };
 
@@ -265,28 +267,37 @@ function passTurn(skip = false) {
 
     let currentIndex = turnOrder.indexOf(currentTurn);
     let step = skip ? 2 : 1;
+    accumulatedSkips = 0;
     
     currentIndex = (currentIndex + (step * playDirection) + turnOrder.length) % turnOrder.length;
     currentTurn = turnOrder[currentIndex];
 
     document.getElementById('turn-indicator').textContent = `${currentTurn.toUpperCase()}'s Turn`;
-    
-    if (pendingDraw > 0) {
-        document.getElementById('game-message').textContent = `${currentTurn.toUpperCase()} draws ${pendingDraw} cards!`;
-        for(let i=0; i<pendingDraw; i++) {
-            if(deck.length > 0) players[currentTurn].push(deck.pop());
-        }
-        pendingDraw = 0;
-        renderHands();
-        setTimeout(() => passTurn(false), 1500); 
-        return;
-    }
+
+    hasPlayedThisTurn = false;
+    hasDrawnThisTurn = false;
+    turnPlayedValue = null;
+
+    endTurnBtn.classList.add('hidden');
+    document.getElementById('draw-button').classList.remove('hidden');
 
     if (currentTurn !== 'player') {
         setTimeout(playBotTurn, 1500);
-    } else {
+    } 
+    else {
         document.getElementById('turn-indicator').textContent = "Your Turn!";
-        document.getElementById('game-message').textContent = "Play a card or draw.";
+        if (pendingDraw > 0) {
+            let canStack = players.player.some(c => c.value === currentStackedValue);
+            if (canStack) {
+                document.getElementById('game-message').textContent = `Stack a +${currentStackedValue==='draw2'?2:4} or click Draw to take ${pendingDraw} cards!`;
+            }
+            else {
+                document.getElementById('game-message').textContent = `You must draw ${pendingDraw} cards! Click Draw.`;
+            }
+        }
+        else {
+            document.getElementById('game-message').textContent = "Play a card or draw.";
+        }
         if (players.player.length > 1) unoStatus['player'] = false; 
     }
 }
