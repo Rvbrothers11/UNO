@@ -4,6 +4,8 @@ UNO
 
 <img width="1280" height="707" alt="image" src="https://github.com/user-attachments/assets/35b42171-2e62-4d3b-9272-45d2794e6180" />
 
+AI Usage: I didn't understand how to style the way the uno cards looked in terms of the slanted oval in the uno cards, so I got the technique to change the angle and create an oval from AI and then coded it myself. I used AI to learn but not to code. 
+
 A easy to use, 1 person UNO game built directly for your web browser. This project was built for #horizons!
 
 I always wanted to play uno online, but without the hassle of downloading a new app or going through various logins and other annoying things. So I created my own UNO website. 
