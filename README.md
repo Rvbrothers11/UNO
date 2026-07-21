@@ -44,6 +44,4 @@ Clone or download this repository to your computer. Double-click the index.html 
 
 To use the site (link): (https://uno-green.vercel.app/)
 
-How It Works: This project is built from scratch using the core languages of the web:
-
-HTML: Structures the different views (Dashboard, Notes, Tools). CSS: Uses CSS Grid to create a flawless, responsive button layout. JavaScript: The brain of the app. It handles the mathematical logic, and uses the browser's localStorage API to save your history and data.
+How It Works: This project is built from scratch using the core languages of the web: HTML, CSS, and JS
